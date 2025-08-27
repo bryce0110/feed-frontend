@@ -1,4 +1,4 @@
-This is a simple frontend for media feed data obtained from [this project](https://github.com/bryce0110/media-feed), which displays data from the database in an organized card layout.
+This is a media feed display, which pulls data from Trakt, Last.fm, and Anilist, or any comination of the three, and combines them into a singular feed with a card display.
 
 ## Getting Started
 

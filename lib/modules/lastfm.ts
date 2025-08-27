@@ -1,0 +1,94 @@
+import { Prisma } from "@/app/generated/prisma";
+import db from '@/lib/prisma';
+
+const API_URL = 'https://ws.audioscrobbler.com/2.0/';
+const API_KEY = process.env.LASTFM_KEY;
+const API_METHOD = 'user.getRecentTracks';
+const API_USER = process.env.LASTFM_USER || '';
+
+async function fetchData(page: number, latest: number) {
+    const params = new URLSearchParams({
+        method: API_METHOD,
+        user: API_USER,
+        api_key: API_KEY || '',
+        format: 'json',
+        extended: '1',
+        limit: '200',
+        page: page.toString(),
+        from: latest.toString(),
+    });
+
+    const response = await fetch(`${API_URL}?${params.toString()}`);
+    if (!response.ok) {
+        throw new Error(`Error fetching data from Last.fm: ${response.status}: ${response.statusText}`);
+    }
+
+    return response.json();
+}
+
+interface LastFmTrack {
+    name: string;
+    artist: { name: string };
+    date: { uts: string };
+    image: { ['#text']: string }[];
+    url: string;
+}
+
+function insertData(data: Prisma.FeedItemCreateInput[], tracks: LastFmTrack[]) {
+    for (const track of tracks) {
+        data.push({
+            name: track.name,
+            author: track.artist.name,
+            createdAt: new Date(Number(track.date.uts) * 1000),
+            type: 'music',
+            status: 'listening',
+            progress: '',
+            image: track.image[3]['#text'],
+            url: track.url
+        });
+    }
+}
+
+export async function lastfm(): Promise<Prisma.FeedItemCreateInput[]> {
+    const startTime = new Date();
+    console.log("Last.fm: Fetching data...");
+
+    const latestItem = await db.feedItem.findMany({
+        where: {
+            type: 'music',
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 1
+    });
+
+    // LastFM from searches inclusively, so 1 is added to prevent duplicates
+    const latest = (latestItem[0]?.createdAt.getTime() / 1000) + 1 || 0;
+    let page = 1;
+    const data: Prisma.FeedItemCreateInput[] = [];
+
+    // Loop through all the pages
+    while (true) {
+        const response = await fetchData(page, latest);
+        if (!response || !response.recenttracks || !response.recenttracks.track) {
+            console.error("NO RECENT TRACKS FOUND");
+            break;
+        }
+
+        const tracks = response.recenttracks.track;
+        
+        if (tracks.length === 0) {
+            break;
+        }
+
+        insertData(data, tracks);
+
+        page++;
+    }
+
+    const endTime = new Date();
+    let timeDiff = endTime.getTime() - startTime.getTime();
+    timeDiff /= 1000; // Convert to seconds
+    console.log(`Last.fm: Fetched ${data.length} items in ${timeDiff.toFixed(2)} seconds`);
+
+    return data;
+}
