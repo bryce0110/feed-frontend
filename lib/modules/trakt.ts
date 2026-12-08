@@ -5,6 +5,7 @@ const USER_ID = process.env.TRAKT_USER || '';
 const API_KEY = process.env.TRAKT_KEY || '';
 const API_URL = 'https://api.trakt.tv/users/' + USER_ID + '/history';
 
+// TODO: Trakt moved to OAuth, so for now this does not work
 async function fetchData(page: number, latest: string) {
     const headers = {
         'Content-Type': 'application/json',

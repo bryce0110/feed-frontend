@@ -29,3 +29,12 @@ model FeedItem {
   @@index([createdAt, id])
   @@index([type, createdAt])
 }
+
+// Single-row store for Trakt OAuth tokens (refresh tokens are single-use, so they must be persisted)
+model TraktToken {
+  id           Int      @id @default(1)
+  accessToken  String
+  refreshToken String
+  expiresAt    DateTime
+  updatedAt    DateTime @updatedAt
+}
