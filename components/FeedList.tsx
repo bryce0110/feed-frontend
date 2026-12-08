@@ -115,6 +115,7 @@ export default function FeedList({ initialItems, initialCursor, initialHasNextPa
 					<option value="MANGA_LIST">Manga</option>
 					<option value="music">Music</option>
 					<option value="episode">Episode</option>
+					<option value="movie">Movie</option>
 				</select>
 			</div>
 			<div className="grid grid-cols-4 gap-4 items-center justify-items-center">

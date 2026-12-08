@@ -29,6 +29,7 @@ async function fetchData(page: number, latest: string) {
 }
 
 type TraktHistoryItem = {
+    id: number;
     type: 'movie' | 'episode';
     action: string;
     watched_at: string;
@@ -50,27 +51,26 @@ type TraktHistoryItem = {
 
 async function insertData(data: Prisma.FeedItemCreateInput[], json: TraktHistoryItem[]) {
     for (const item of json) {
-        if (item.type === 'movie' || item.type === 'episode') {
-            data.push({
-                name: item.show 
-                    ? item.show.title 
-                    : item.movie.title,
-                author: '',
-                createdAt: new Date(item.watched_at),
-                type: item.type,
-                status: item.action,
-                progress: item.show
-                    ? `S${item.episode.season.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}` +
-                        `E${item.episode.number.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}`
-                    : '',
-                image: item.show 
-                    ? item.show.images.poster[0].full
-                    : item.movie.images.poster[0].full,
-                url: item.show 
-                    ? `https://trakt.tv/shows/${item.show.ids.slug}` 
-                    : `https://trakt.tv/movies/${item.movie.ids.slug}`,
-            });
-        }
+        if (item.type !== 'movie' && item.type !== 'episode') continue;
+
+        const media = item.show ?? item.movie;
+
+        data.push({
+            sourceId: `trakt:${item.id}`,
+            name: media.title,
+            author: '',
+            createdAt: new Date(item.watched_at),
+            type: item.type,
+            status: item.action,
+            progress: item.show
+                ? `S${item.episode.season.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}` +
+                    `E${item.episode.number.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}`
+                : '',
+            image: media.images?.poster?.[0].full ?? null,
+            url: item.show 
+                ? `https://trakt.tv/shows/${item.show.ids.slug}` 
+                : `https://trakt.tv/movies/${item.movie.ids.slug}`,
+        });
     }
 }
 
@@ -78,16 +78,15 @@ export async function trakt(): Promise<Prisma.FeedItemCreateInput[]> {
     const startTime = new Date();
     console.log("Trakt: Fetching data...");
 
-    const latestItem = await db.feedItem.findMany({
+    const latestItem = await db.feedItem.findFirst({
         where: {
-            type: 'episode',
+            type: { in: ['episode', 'movie'] },
         },
         orderBy: { createdAt: 'desc' },
-        take: 1
     });
 
     // Trakt start_at is inclusive, so 1 is added to the time to prevent duplicate entries
-    const latest = latestItem[0] ? new Date(latestItem[0].createdAt.getTime() + 1).toISOString() : '';
+    const latest = latestItem ? new Date(latestItem.createdAt.getTime() + 1).toISOString() : '';
     const data: Prisma.FeedItemCreateInput[] = [];
     let page = 1;
     let nextPage = true;

@@ -32,11 +32,15 @@ interface LastFmTrack {
     date: { uts: string };
     image: { ['#text']: string }[];
     url: string;
+    '@attr'?: { nowplaying?: string }
 }
 
 function insertData(data: Prisma.FeedItemCreateInput[], tracks: LastFmTrack[]) {
     for (const track of tracks) {
+        if (track['@attr']?.nowplaying === 'true' || !track.date) continue;
+
         data.push({
+            sourceId: `lastfm:${track.date.uts}:${track.url}`,
             name: track.name,
             author: track.artist.name,
             createdAt: new Date(Number(track.date.uts) * 1000),
@@ -69,18 +73,22 @@ export async function lastfm(): Promise<Prisma.FeedItemCreateInput[]> {
     // Loop through all the pages
     while (true) {
         const response = await fetchData(page, latest);
-        if (!response || !response.recenttracks || !response.recenttracks.track) {
+        const recent = response?.recenttracks;
+        if (!response || !recent || !recent.track) {
             console.error("NO RECENT TRACKS FOUND");
             break;
         }
 
-        const tracks = response.recenttracks.track;
+        const tracks = Array.isArray(recent.track) ? recent.track : [recent.track];
         
         if (tracks.length === 0) {
             break;
         }
 
         insertData(data, tracks);
+
+        const totalPages = Number(recent['@attr']?.totalPages ?? 0);
+        if (page >= totalPages) break;
 
         page++;
     }

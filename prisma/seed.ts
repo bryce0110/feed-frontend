@@ -18,7 +18,7 @@ export async function main() {
     
     console.log("Total Execution Time: " + timeDiff.toFixed(2) + " seconds");
 
-    await prisma.feedItem.createMany({ data: userData });
+    await prisma.feedItem.createMany({ data: userData, skipDuplicates: true });
     // for (const i of userData) {
     //     await prisma.feedItem.create({ data: i });
     // }

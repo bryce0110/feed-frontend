@@ -16,6 +16,7 @@ datasource db {
 
 model FeedItem {
   id  Int @id @default(autoincrement())
+  sourceId String @unique
   name String
   author String
   createdAt DateTime
@@ -24,4 +25,7 @@ model FeedItem {
   progress String?
   image String?
   url String?
+
+  @@index([createdAt, id])
+  @@index([type, createdAt])
 }

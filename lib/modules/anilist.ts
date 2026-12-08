@@ -95,21 +95,20 @@ export async function anilist(): Promise<Prisma.FeedItemCreateInput[]> {
     const startTime = new Date();
     console.log("Anilist: Fetching data...");
 
-    const latestItem = await db.feedItem.findMany({
+    const latestItem = await db.feedItem.findFirst({
         where: {
             OR: [
                 { type: 'ANIME_LIST' },
                 { type: 'MANGA_LIST' },
             ]
         },
-        orderBy: { createdAt: 'desc' },
-        take: 1
+        orderBy: { createdAt: 'desc' }
     });
 
     const variables: Variable = {
         'userId': process.env.ANILIST_USERID ? Number(process.env.ANILIST_USERID) : undefined,
         'page': 1,
-        'createdAt': latestItem[0]?.createdAt.getTime() / 1000 || 0
+        'createdAt': latestItem?.createdAt ? latestItem.createdAt.getTime() / 1000 : 0
     };
 
     const data: Prisma.FeedItemCreateInput[] = [];
@@ -148,6 +147,7 @@ export async function anilist(): Promise<Prisma.FeedItemCreateInput[]> {
 			}
 
             data.push({
+                sourceId: `anilist:${entry.id}`,
                 name: entry.media.title.english || entry.media.title.romaji,
                 author: studio,
                 createdAt: new Date(entry.createdAt * 1000), // Convert from seconds to milliseconds
