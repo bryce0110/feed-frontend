@@ -1,11 +1,12 @@
 import prisma from "./prisma";
 import { anilist, lastfm, trakt } from '@/lib/modules';
-import type { Prisma } from '@/app/generated/prisma';
+import type { CreateInput } from '@prisma/orm-postgres/orm-client';
+import type { Contract } from '@/prisma/generated/contract';
 
 type Source = {
     name: string;
     env: string[];
-    fetch: () => Promise<Prisma.FeedItemCreateInput[]>;
+    fetch: () => Promise<CreateInput<Contract, 'FeedItem'>[]>;
 };
 
 const SOURCES: Source[] = [
@@ -18,7 +19,10 @@ export async function syncFeed() {
     const enabled = SOURCES.filter((s) => {
         const missing = s.env.filter((i) => !process.env[i]);
 
-        if (missing.length) return false;
+        if (missing.length) {
+            console.warn(`${s.name} skipped; missing environment variables: ${missing.join(', ')}`);
+            return false;
+        }
 
         return true;
     });
@@ -33,7 +37,7 @@ export async function syncFeed() {
     });
 
     if (items.length) {
-        await prisma.feedItem.createMany({ data: items, skipDuplicates: true });
+        await prisma.orm.public.FeedItem.createAll(items, { onConflict: 'skip' });
     }
 
     return items.length;

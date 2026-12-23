@@ -1,0 +1,49 @@
+// use prisma-8
+// Printed from prisma/schema.prisma by `prisma contract print`.
+
+capabilities {
+  conn.interactiveTransactions
+  db.checkConstraint
+  db.defaultInInsert
+  db.distinctOn
+  db.forKeyShare
+  db.forNoKeyUpdate
+  db.forShare
+  db.forUpdate
+  db.fullJoin
+  db.indexNullsOrder
+  db.insertOnConflictSkip
+  db.insertOnConflictTarget
+  db.insertOnConflictWithoutTarget
+  db.jsonAgg
+  db.jsonAggWithoutTruncation
+  db.lateral
+  db.lockNowait
+  db.lockOf
+  db.lockSkipLocked
+  db.outerReferencesInDerivedTables
+  db.returning
+  db.rightJoin
+  db.scalarList
+}
+
+namespace public {
+  model FeedItem {
+    id        Int                          @id @default(autoincrement())
+    sourceId  String
+    name      String
+    author    String
+    createdAt DateTime(storage: timestamp)
+    type      String
+    status    String
+    progress  String?
+    image     String?
+    url       String?
+
+    @@index([sourceId], map: "FeedItem_sourceId_key", unique: true)
+    @@index([createdAt, id], map: "FeedItem_createdAt_id_idx")
+    @@index([type, createdAt], map: "FeedItem_type_createdAt_idx")
+
+    @@control(managed)
+  }
+}

@@ -1,0 +1,215 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.FeedItem",
+    "label": "Create table \"FeedItem\"",
+    "summary": "Creates table \"FeedItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "FeedItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"FeedItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"FeedItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"FeedItem\"",
+        "sql": "CREATE TABLE \"public\".\"FeedItem\" (\n  \"author\" text NOT NULL,\n  \"createdAt\" timestamp(3) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"image\" text,\n  \"name\" text NOT NULL,\n  \"progress\" text,\n  \"sourceId\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"type\" text NOT NULL,\n  \"url\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"FeedItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"FeedItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.FeedItem.FeedItem_createdAt_id_idx",
+    "label": "Create index \"FeedItem_createdAt_id_idx\" on \"FeedItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FeedItem_createdAt_id_idx",
+        "table": "FeedItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FeedItem_createdAt_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_createdAt_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FeedItem_createdAt_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FeedItem_createdAt_id_idx\"",
+        "sql": "CREATE INDEX \"FeedItem_createdAt_id_idx\" ON \"public\".\"FeedItem\" (\"createdAt\", \"id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FeedItem_createdAt_id_idx\" exists on \"FeedItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_createdAt_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"FeedItem\"",
+          "btree",
+          "[\"createdAt\",\"id\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FeedItem.FeedItem_sourceId_key",
+    "label": "Create index \"FeedItem_sourceId_key\" on \"FeedItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FeedItem_sourceId_key",
+        "table": "FeedItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FeedItem_sourceId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_sourceId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FeedItem_sourceId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FeedItem_sourceId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"FeedItem_sourceId_key\" ON \"public\".\"FeedItem\" (\"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FeedItem_sourceId_key\" exists on \"FeedItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_sourceId_key\"",
+          "i",
+          "I",
+          "\"public\".\"FeedItem\"",
+          "btree",
+          "[\"sourceId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.FeedItem.FeedItem_type_createdAt_idx",
+    "label": "Create index \"FeedItem_type_createdAt_idx\" on \"FeedItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "FeedItem_type_createdAt_idx",
+        "table": "FeedItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"FeedItem_type_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_type_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"FeedItem_type_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"FeedItem_type_createdAt_idx\"",
+        "sql": "CREATE INDEX \"FeedItem_type_createdAt_idx\" ON \"public\".\"FeedItem\" (\"type\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"FeedItem_type_createdAt_idx\" exists on \"FeedItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"FeedItem_type_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"FeedItem\"",
+          "btree",
+          "[\"type\",\"createdAt\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]

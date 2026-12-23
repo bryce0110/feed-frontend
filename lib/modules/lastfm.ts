@@ -1,4 +1,5 @@
-import { Prisma } from "@/app/generated/prisma";
+import type { CreateInput } from '@prisma/orm-postgres/orm-client';
+import type { Contract } from '@/prisma/generated/contract';
 import db from '@/lib/prisma';
 
 const API_URL = 'https://ws.audioscrobbler.com/2.0/';
@@ -35,7 +36,7 @@ interface LastFmTrack {
     '@attr'?: { nowplaying?: string }
 }
 
-function insertData(data: Prisma.FeedItemCreateInput[], tracks: LastFmTrack[]) {
+function insertData(data: CreateInput<Contract, 'FeedItem'>[], tracks: LastFmTrack[]) {
     for (const track of tracks) {
         if (track['@attr']?.nowplaying === 'true' || !track.date) continue;
 
@@ -53,22 +54,19 @@ function insertData(data: Prisma.FeedItemCreateInput[], tracks: LastFmTrack[]) {
     }
 }
 
-export async function lastfm(): Promise<Prisma.FeedItemCreateInput[]> {
+export async function lastfm(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     const startTime = new Date();
     console.log("Last.fm: Fetching data...");
 
-    const latestItem = await db.feedItem.findMany({
-        where: {
-            type: 'music',
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 1
-    });
+    const latestItem = await db.orm.public.FeedItem
+        .where({ type: 'music' })
+        .orderBy((item) => item.createdAt.desc())
+        .first();
 
     // LastFM from searches inclusively, so 1 is added to prevent duplicates
-    const latest = (latestItem[0]?.createdAt.getTime() / 1000) + 1 || 0;
+    const latest = latestItem ? latestItem.createdAt.getTime() / 1000 + 1 : 0;
     let page = 1;
-    const data: Prisma.FeedItemCreateInput[] = [];
+    const data: CreateInput<Contract, 'FeedItem'>[] = [];
 
     // Loop through all the pages
     while (true) {

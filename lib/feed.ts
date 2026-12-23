@@ -2,24 +2,19 @@ import prisma from './prisma';
 
 export async function getFeed(cursor: string | null = null, type: string | null = null) {
     const take = 50;
-    const filter: { type?: string; createdAt?: { lt: Date } } = type ? { type } : {};
-
-    if (cursor) {
-        filter.createdAt = { lt: new Date(parseInt(cursor)) };
-    }
-
-    const items = await prisma.feedItem.findMany({
-        where: filter,
-        orderBy: { createdAt: 'desc' },
-        take: take + 1
-    });
+    const items = await prisma.orm.public.FeedItem
+        .with((query) => type && query.where({ type }))
+        .with((query) => cursor && query.where((item) => item.createdAt.lt(new Date(parseInt(cursor)))))
+        .orderBy((item) => item.createdAt.desc())
+        .limit(take + 1)
+        .all();
 
     const hasNextPage = items.length > take;
-    const itemsToReturn = hasNextPage ? items.slice(0, take) : items;
-    const nextCursor = hasNextPage ? itemsToReturn[itemsToReturn.length - 1].createdAt.getTime().toString() : null;
+    const visibleItems = hasNextPage ? items.slice(0, take) : items;
+    const nextCursor = hasNextPage ? visibleItems[visibleItems.length - 1].createdAt.getTime().toString() : null;
 
     return {
-        items: itemsToReturn.map(item => ({
+        items: visibleItems.map(item => ({
             rowid: item.id,
             ID: item.id.toString(),
             Name: item.name,

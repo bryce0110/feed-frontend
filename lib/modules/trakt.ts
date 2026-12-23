@@ -1,4 +1,5 @@
-import { Prisma } from "@/app/generated/prisma";
+import type { CreateInput } from '@prisma/orm-postgres/orm-client';
+import type { Contract } from '@/prisma/generated/contract';
 import db from '@/lib/prisma';
 
 const USER_ID = process.env.TRAKT_USER || '';
@@ -50,7 +51,7 @@ type TraktHistoryItem = {
     };
 };
 
-async function insertData(data: Prisma.FeedItemCreateInput[], json: TraktHistoryItem[]) {
+async function insertData(data: CreateInput<Contract, 'FeedItem'>[], json: TraktHistoryItem[]) {
     for (const item of json) {
         if (item.type !== 'movie' && item.type !== 'episode') continue;
 
@@ -75,20 +76,18 @@ async function insertData(data: Prisma.FeedItemCreateInput[], json: TraktHistory
     }
 }
 
-export async function trakt(): Promise<Prisma.FeedItemCreateInput[]> {
+export async function trakt(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     const startTime = new Date();
     console.log("Trakt: Fetching data...");
 
-    const latestItem = await db.feedItem.findFirst({
-        where: {
-            type: { in: ['episode', 'movie'] },
-        },
-        orderBy: { createdAt: 'desc' },
-    });
+    const latestItem = await db.orm.public.FeedItem
+        .where((item) => item.type.in(['episode', 'movie']))
+        .orderBy((item) => item.createdAt.desc())
+        .first();
 
     // Trakt start_at is inclusive, so 1 is added to the time to prevent duplicate entries
     const latest = latestItem ? new Date(latestItem.createdAt.getTime() + 1).toISOString() : '';
-    const data: Prisma.FeedItemCreateInput[] = [];
+    const data: CreateInput<Contract, 'FeedItem'>[] = [];
     let page = 1;
     let nextPage = true;
 

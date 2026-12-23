@@ -1,4 +1,5 @@
-import { Prisma } from "@/app/generated/prisma";
+import { or, type CreateInput } from '@prisma/orm-postgres/orm-client';
+import type { Contract } from '@/prisma/generated/contract';
 import db from '@/lib/prisma';
 
 const API_URL = 'https://graphql.anilist.co';
@@ -91,19 +92,14 @@ async function fetchData(variables: Variable) {
     }
 }
 
-export async function anilist(): Promise<Prisma.FeedItemCreateInput[]> {
+export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     const startTime = new Date();
     console.log("Anilist: Fetching data...");
 
-    const latestItem = await db.feedItem.findFirst({
-        where: {
-            OR: [
-                { type: 'ANIME_LIST' },
-                { type: 'MANGA_LIST' },
-            ]
-        },
-        orderBy: { createdAt: 'desc' }
-    });
+    const latestItem = await db.orm.public.FeedItem
+        .where((item) => or(item.type.eq('ANIME_LIST'), item.type.eq('MANGA_LIST')))
+        .orderBy((item) => item.createdAt.desc())
+        .first();
 
     const variables: Variable = {
         'userId': process.env.ANILIST_USERID ? Number(process.env.ANILIST_USERID) : undefined,
@@ -111,7 +107,7 @@ export async function anilist(): Promise<Prisma.FeedItemCreateInput[]> {
         'createdAt': latestItem?.createdAt ? latestItem.createdAt.getTime() / 1000 : 0
     };
 
-    const data: Prisma.FeedItemCreateInput[] = [];
+    const data: CreateInput<Contract, 'FeedItem'>[] = [];
     let hasNextPage = true;
 
     while (hasNextPage) {
