@@ -43,8 +43,9 @@ export default function FeedList({ initialItems, initialCursor, initialHasNextPa
 		
 		setLoading(true);
 		try {
-			const typeParam = typeFilter ? `&type=${typeFilter}` : '';
-			const response = await fetch(`/api/feed?cursor=${cursor}${typeParam}`);
+			const params = new URLSearchParams({ cursor });
+			if (typeFilter) params.set('type', typeFilter);
+			const response = await fetch(`/api/feed?${params}`);
 			const data = await response.json();
 			
 			setItems(prev => [...prev, ...data.items]);
