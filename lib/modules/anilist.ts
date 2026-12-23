@@ -1,6 +1,6 @@
 import { or, type CreateInput } from '@prisma/orm-postgres/orm-client';
-import type { Contract } from '@/prisma/generated/contract';
-import db from '@/lib/prisma';
+import type { Contract } from '@/prisma/contract';
+import { db } from '@/prisma/db';
 
 const API_URL = 'https://graphql.anilist.co';
 
@@ -127,7 +127,7 @@ export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
                 continue;
 			}
 
-			let studio = "Unknown Studio"; // Default case
+			let studio: string | null = null;
 
             if (entry.type == "ANIME_LIST") {
                 const studioEdge = entry.media.studios.edges;
@@ -139,7 +139,7 @@ export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
 				}
             } else {
 				const staffEdge = entry.media.staff.edges;
-				studio = staffEdge[0].node.name.full;
+				studio = staffEdge[0]?.node.name.full ?? null;
 			}
 
             data.push({
@@ -150,7 +150,7 @@ export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
                 type: entry.type,
                 status: entry.status,
                 progress: entry.progress,
-                image: entry.media.coverImage.large,
+                image: entry.media.coverImage.large || null,
                 url: entry.media.siteUrl
             });
 

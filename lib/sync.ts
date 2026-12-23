@@ -1,7 +1,7 @@
-import prisma from "./prisma";
+import { db } from '@/prisma/db';
 import { anilist, lastfm, trakt } from '@/lib/modules';
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
-import type { Contract } from '@/prisma/generated/contract';
+import type { Contract } from '@/prisma/contract';
 
 type Source = {
     name: string;
@@ -37,7 +37,7 @@ export async function syncFeed() {
     });
 
     if (items.length) {
-        await prisma.orm.public.FeedItem.createAll(items, { onConflict: 'skip' });
+        await db.orm.public.FeedItem.createAll(items, { onConflict: 'skip' });
     }
 
     return items.length;

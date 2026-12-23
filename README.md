@@ -21,8 +21,8 @@ Each source is optional. Any sources left out will be automatically skipped.
 Apply the existing migrations and fetch the initial feed:
 
 ```bash
-npx prisma migrate deploy
-npx prisma db seed
+npx prisma db migrate
+npm run seed
 ```
 
 Run `npm run dev` and open [http://localhost:3000](http://localhost:3000).

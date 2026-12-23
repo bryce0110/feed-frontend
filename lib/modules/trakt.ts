@@ -1,6 +1,6 @@
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
-import type { Contract } from '@/prisma/generated/contract';
-import db from '@/lib/prisma';
+import type { Contract } from '@/prisma/contract';
+import { db } from '@/prisma/db';
 
 const USER_ID = process.env.TRAKT_USER || '';
 const API_KEY = process.env.TRAKT_KEY || '';
@@ -60,15 +60,15 @@ async function insertData(data: CreateInput<Contract, 'FeedItem'>[], json: Trakt
         data.push({
             sourceId: `trakt:${item.id}`,
             name: media.title,
-            author: '',
+            author: null,
             createdAt: new Date(item.watched_at),
             type: item.type,
             status: item.action,
             progress: item.show
                 ? `S${item.episode.season.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}` +
                     `E${item.episode.number.toLocaleString('en-US', { minimumIntegerDigits: 2, useGrouping: false })}`
-                : '',
-            image: media.images?.poster?.[0].full ?? null,
+                : null,
+            image: media.images?.poster?.[0]?.full || null,
             url: item.show 
                 ? `https://trakt.tv/shows/${item.show.ids.slug}` 
                 : `https://trakt.tv/movies/${item.movie.ids.slug}`,

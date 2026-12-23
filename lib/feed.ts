@@ -1,4 +1,4 @@
-import prisma from './prisma';
+import { db } from '@/prisma/db';
 
 export function decodeCursor(cursor: string) {
     const bytes = Buffer.from(cursor, 'base64');
@@ -27,7 +27,7 @@ export function decodeCursor(cursor: string) {
 
 export async function getFeed(position: { createdAt: Date; id: number } | null = null, type: string | null = null) {
     const take = 50;
-    const items = await prisma.orm.public.FeedItem
+    const items = await db.orm.public.FeedItem
         .with((query) => type && query.where({ type }))
         .orderBy([(item) => item.createdAt.desc(), (item) => item.id.desc()])
         .with((query) => position && query.cursor(position))
@@ -47,7 +47,7 @@ export async function getFeed(position: { createdAt: Date; id: number } | null =
             ID: item.id.toString(),
             Name: item.name,
             CreatedAt: Math.floor(item.createdAt.getTime() / 1000).toString(),
-            Author: item.author,
+            Author: item.author ?? '',
             Type: item.type,
             Status: item.status,
             Progress: item.progress || '',

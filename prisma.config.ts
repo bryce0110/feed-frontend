@@ -4,8 +4,7 @@ import { definePrismaConfig } from 'prisma/config';
 
 export default definePrismaConfig({
     orm: orm({
-        contract: 'prisma/contract.prisma',
-        output: 'prisma/generated',
-        db: { connection: process.env['DIRECT_URL']! },
+        contract: './prisma/contract.prisma',
+        db: { connection: process.env['DATABASE_URL']! },
     }),
 });

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import prisma from '@/lib/prisma';
+import { db } from './db';
 import { syncFeed } from '@/lib/sync';
 
 syncFeed()
@@ -8,4 +8,4 @@ syncFeed()
         console.error(err);
         process.exit(1);
     })
-    .finally(() => prisma.close());
+    .finally(() => db.close());

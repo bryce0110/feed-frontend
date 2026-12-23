@@ -1,6 +1,4 @@
 // use prisma-8
-// Printed from prisma/schema.prisma by `prisma contract print`.
-
 capabilities {
   conn.interactiveTransactions
   db.checkConstraint
@@ -32,8 +30,8 @@ namespace public {
     id        Int                          @id @default(autoincrement())
     sourceId  String
     name      String
-    author    String
-    createdAt DateTime(storage: timestamp)
+    author    String?
+    createdAt DateTime
     type      String
     status    String
     progress  String?
@@ -42,7 +40,11 @@ namespace public {
 
     @@index([sourceId], map: "FeedItem_sourceId_key", unique: true)
     @@index([createdAt, id], map: "FeedItem_createdAt_id_idx")
-    @@index([type, createdAt], map: "FeedItem_type_createdAt_idx")
+    @@index([type, createdAt, id], map: "FeedItem_type_createdAt_id_idx")
+    @@check(
+      expression: sql`type IN ('ANIME_LIST', 'MANGA_LIST', 'music', 'episode', 'movie')`,
+      name: "FeedItem_type_valid"
+    )
 
     @@control(managed)
   }

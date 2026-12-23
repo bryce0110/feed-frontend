@@ -1,6 +1,6 @@
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
-import type { Contract } from '@/prisma/generated/contract';
-import db from '@/lib/prisma';
+import type { Contract } from '@/prisma/contract';
+import { db } from '@/prisma/db';
 
 const API_URL = 'https://ws.audioscrobbler.com/2.0/';
 const API_KEY = process.env.LASTFM_KEY;
@@ -43,12 +43,12 @@ function insertData(data: CreateInput<Contract, 'FeedItem'>[], tracks: LastFmTra
         data.push({
             sourceId: `lastfm:${track.date.uts}:${track.url}`,
             name: track.name,
-            author: track.artist.name,
+            author: track.artist.name || null,
             createdAt: new Date(Number(track.date.uts) * 1000),
             type: 'music',
             status: 'listening',
-            progress: '',
-            image: track.image[3]['#text'],
+            progress: null,
+            image: track.image[3]?.['#text'] || null,
             url: track.url
         });
     }

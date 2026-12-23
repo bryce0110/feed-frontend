@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'58e1c4e8dee38fbe85317834ba86856c4034aa26a7ef22159642ca9a17b871e2'>;
+  StorageHashBase<'bba4d585adc0237daa70667695063f479ba40d45886856068997994f37514d5e'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -367,12 +367,12 @@ type ContractBase = Omit<
                 readonly author: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
-                  readonly dataType: 'pg/timestamp';
-                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
@@ -444,8 +444,8 @@ type ContractBase = Omit<
                   readonly unique: true;
                 },
                 {
-                  readonly name: 'FeedItem_type_createdAt_idx';
-                  readonly columns: readonly ['type', 'createdAt'];
+                  readonly name: 'FeedItem_type_createdAt_id_idx';
+                  readonly columns: readonly ['type', 'createdAt', 'id'];
                   readonly unique: false;
                 },
               ];
@@ -471,14 +471,14 @@ type ContractBase = Omit<
           readonly FeedItem: {
             readonly fields: {
               readonly author: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly typeParams: { readonly precision: 3 };
                 };
               };

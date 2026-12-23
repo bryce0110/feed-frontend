@@ -16,7 +16,7 @@
           "FeedItem": {
             "fields": {
               "author": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -25,7 +25,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamp-date@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar",
                   "typeParams": {
                     "precision": 3
@@ -137,15 +137,22 @@
         "entries": {
           "table": {
             "FeedItem": {
+              "checks": [
+                {
+                  "expression": "type IN ('ANIME_LIST', 'MANGA_LIST', 'music', 'episode', 'movie')",
+                  "name": "FeedItem_type_valid_bb704674",
+                  "prefix": "FeedItem_type_valid"
+                }
+              ],
               "columns": {
                 "author": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "pg/timestamp-date@1",
-                  "dataType": "pg/timestamp",
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -217,9 +224,10 @@
                 {
                   "columns": [
                     "type",
-                    "createdAt"
+                    "createdAt",
+                    "id"
                   ],
-                  "name": "FeedItem_type_createdAt_idx",
+                  "name": "FeedItem_type_createdAt_id_idx",
                   "unique": false
                 }
               ],
@@ -236,7 +244,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "58e1c4e8dee38fbe85317834ba86856c4034aa26a7ef22159642ca9a17b871e2"
+    "storageHash": "bba4d585adc0237daa70667695063f479ba40d45886856068997994f37514d5e"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
