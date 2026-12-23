@@ -1,49 +1,28 @@
-This is a simple frontend for a collectivized media feed, which collects data from various trackers (i.e. Trakt, Last.fm, AniList) in an organized card layout.
+This application combines media activity from trackers such as AniList, Last.fm, and Trakt into a feed.
 
-## Getting Started
+## Getting started
 
-First, install modules:
+Install dependencies with `npm install`.
 
-```bash
-npm install
-# or
-yarn install
-# or
-pnpm install
-```
+Create a `.env` file with your Prisma Postgres connection URL and credentials for the sources you want to sync:
 
-Next, setup prisma:
-
-You must store a PostgreSQL database connection url, as well as user IDs or API keys for the services you wish to use in a .env file
-
-```
-database_url="postgresql://..."
-
+```dotenv
+DATABASE_URL="prisma+postgres://..."
 ANILIST_USERID=
 
 LASTFM_KEY=
 LASTFM_USER=
 
 TRAKT_KEY=
-TRAKET_USER=
+TRAKT_USER=
 ```
+Each source is optional. Any sources left out will be automatically skipped.
 
-Then, run migrations to initialize the database, and seed it
+Apply the existing migrations and fetch the initial feed:
 
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
+npx prisma db seed
 ```
 
-Then, run the development server:
-
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run `npm run dev` and open [http://localhost:3000](http://localhost:3000).

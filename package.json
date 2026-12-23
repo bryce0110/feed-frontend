@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "trakt:auth": "tsx --env-file=.env scripts/trakt-auth.ts"
+    "postinstall": "prisma generate"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -17,10 +17,9 @@
     "@prisma/extension-accelerate": "^2.0.1",
     "date-fns": "^4.1.0",
     "next": "^16.5.3",
+    "prisma": "^6.10.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "sqlite": "^5.1.1",
-    "sqlite3": "^6.0.1"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -29,7 +28,6 @@
     "eslint": "^8",
     "eslint-config-next": "15.0.2",
     "postcss": "^8",
-    "prisma": "^6.10.0",
     "tailwindcss": "^3.4.1",
     "tsx": "^4.20.3",
     "typescript": "^5"

@@ -19,13 +19,13 @@ interface Item {
 
 interface FeedListProps {
 	initialItems: Item[];
-	initialCursor: number | null;
+	initialCursor: string | null;
 	initialHasNextPage: boolean;
 }
 
 export default function FeedList({ initialItems, initialCursor, initialHasNextPage }: FeedListProps) {
 	const [items, setItems] = useState<Item[]>(initialItems);
-	const [cursor, setCursor] = useState<number | null>(initialCursor);
+	const [cursor, setCursor] = useState<string | null>(initialCursor);
 	const [loading, setLoading] = useState(false);
 	const [hasNextPage, setHasNextPage] = useState(initialHasNextPage);
 	const [typeFilter, setTypeFilter] = useState('');

@@ -1,8 +1,10 @@
 import FeedList from '../components/FeedList';
+import { getFeed } from '@/lib/feed';
+
+export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-	const data = await fetch(`http://localhost:3000/api/feed`, { cache: 'no-store' });
-	const response = await data.json();
+	const response = await getFeed();
 
 	return (
 		<div className="px-72">
