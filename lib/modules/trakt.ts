@@ -6,8 +6,7 @@ const USER_ID = process.env.TRAKT_USER || '';
 const API_KEY = process.env.TRAKT_KEY || '';
 const API_URL = 'https://api.trakt.tv/users/' + USER_ID + '/history';
 
-// TODO: Trakt moved to OAuth, so for now this does not work
-async function fetchData(page: number, latest: string) {
+async function fetchData(page: number, latest: string | undefined) {
     const headers = {
         'Content-Type': 'application/json',
         'User-Agent': 'Feed-Frontend-App',
@@ -16,11 +15,12 @@ async function fetchData(page: number, latest: string) {
     };
 
     const params = new URLSearchParams({
-        start_at: latest,
         page: page.toString(),
         limit: '50',
         extended: 'images',
     });
+
+    if (latest) params.set('start_at', latest);
 
     const response = await fetch(`${API_URL}?${params.toString()}`, { headers });
     if (!response.ok) {
@@ -85,8 +85,7 @@ export async function trakt(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
         .orderBy((item) => item.createdAt.desc())
         .first();
 
-    // Trakt start_at is inclusive, so 1 is added to the time to prevent duplicate entries
-    const latest = latestItem ? new Date(latestItem.createdAt.getTime() + 1).toISOString() : '';
+    const latest = latestItem?.createdAt.toISOString();
     const data: CreateInput<Contract, 'FeedItem'>[] = [];
     let page = 1;
     let nextPage = true;

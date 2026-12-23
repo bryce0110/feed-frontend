@@ -63,8 +63,8 @@ export async function lastfm(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
         .orderBy((item) => item.createdAt.desc())
         .first();
 
-    // LastFM from searches inclusively, so 1 is added to prevent duplicates
-    const latest = latestItem ? latestItem.createdAt.getTime() / 1000 + 1 : 0;
+    // Checks the last 24 hours in case a user submits an earlier scrobble after the most recent fetch
+    const latest = latestItem ? Math.max(0, Math.floor(latestItem.createdAt.getTime() / 1000) - 86400) : 0;
     let page = 1;
     const data: CreateInput<Contract, 'FeedItem'>[] = [];
 

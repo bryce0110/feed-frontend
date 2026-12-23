@@ -104,7 +104,7 @@ export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     const variables: Variable = {
         'userId': process.env.ANILIST_USERID ? Number(process.env.ANILIST_USERID) : undefined,
         'page': 1,
-        'createdAt': latestItem?.createdAt ? latestItem.createdAt.getTime() / 1000 : 0
+        'createdAt': latestItem ? Math.max(0, Math.floor(latestItem.createdAt.getTime() / 1000) - 1) : 0
     };
 
     const data: CreateInput<Contract, 'FeedItem'>[] = [];
