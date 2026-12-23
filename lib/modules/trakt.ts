@@ -81,7 +81,7 @@ export async function trakt(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     console.log("Trakt: Fetching data...");
 
     const latestItem = await db.orm.public.FeedItem
-        .where((item) => item.type.in(['episode', 'movie']))
+        .where((item) => item.sourceId.like('trakt:%'))
         .orderBy((item) => item.createdAt.desc())
         .first();
 

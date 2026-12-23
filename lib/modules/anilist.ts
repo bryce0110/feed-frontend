@@ -1,4 +1,4 @@
-import { or, type CreateInput } from '@prisma/orm-postgres/orm-client';
+import type { CreateInput } from '@prisma/orm-postgres/orm-client';
 import type { Contract } from '@/prisma/contract';
 import { db } from '@/prisma/db';
 
@@ -97,7 +97,7 @@ export async function anilist(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     console.log("Anilist: Fetching data...");
 
     const latestItem = await db.orm.public.FeedItem
-        .where((item) => or(item.type.eq('ANIME_LIST'), item.type.eq('MANGA_LIST')))
+        .where((item) => item.sourceId.like('anilist:%'))
         .orderBy((item) => item.createdAt.desc())
         .first();
 

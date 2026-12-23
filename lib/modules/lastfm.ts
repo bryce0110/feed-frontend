@@ -59,7 +59,7 @@ export async function lastfm(): Promise<CreateInput<Contract, 'FeedItem'>[]> {
     console.log("Last.fm: Fetching data...");
 
     const latestItem = await db.orm.public.FeedItem
-        .where({ type: 'music' })
+        .where((item) => item.sourceId.like('lastfm:%'))
         .orderBy((item) => item.createdAt.desc())
         .first();
 

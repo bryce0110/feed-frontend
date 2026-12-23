@@ -1,5 +1,5 @@
 import { db } from '@/prisma/db';
-import { anilist, lastfm, trakt } from '@/lib/modules';
+import { anilist, lastfm, trakt, letterboxd } from '@/lib/modules';
 import type { CreateInput } from '@prisma/orm-postgres/orm-client';
 import type { Contract } from '@/prisma/contract';
 
@@ -13,6 +13,7 @@ const SOURCES: Source[] = [
     { name: 'AniList', env: ['ANILIST_USERID'], fetch: anilist },
     { name: 'Last.fm', env: ['LASTFM_KEY', 'LASTFM_USER'], fetch: lastfm },
     { name: 'Trakt', env: ['TRAKT_KEY', 'TRAKT_USER'], fetch: trakt },
+    { name: 'Letterboxd', env: ['LETTERBOXD_USER'], fetch: letterboxd },
 ];
 
 export async function syncFeed() {
